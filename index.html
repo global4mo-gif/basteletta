@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Калькулятор проживания кошки</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--deep:light-dark(#133f39,#0b2623);--on:#f4fbf8;--soft:#a9cfc4;--bg:light-dark(#fff,#0f1a18);--ink:light-dark(#17302c,#e6f1ed);--mut:light-dark(#50665f,#a3b8b1);--line:light-dark(#cfdfd9,#2c423d);--zone:light-dark(#e6f3ee,#17302b);--acc:#ff8a5c;--accink:#3a1404;--warn:light-dark(#a23a10,#ffab85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:20px}
+p{margin:0}.in{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
+.top{background:var(--deep);color:var(--on)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-block:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tabs a{color:var(--on);text-decoration:none;padding:10px 14px;min-height:44px;border-radius:8px}
+.tabs a[aria-current]{background:var(--on);color:#133f39;font-weight:600}
+.note{font-size:14px;color:var(--soft)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{padding-block:20px 0}.lead{margin-top:10px;max-width:56ch;color:#d5ebe4}
+.stairs{display:flex;align-items:flex-end;gap:3px;height:250px;margin-top:4px}
+.stairs button{flex:1;border:0;padding:0;background:#28655c;border-radius:4px 4px 0 0;position:relative;color:var(--on);height:calc(26px + var(--h)*118px)}
+.stairs button.on{background:var(--acc);color:var(--accink)}
+.stairs button:hover{filter:brightness(1.12)}
+.stairs b{position:absolute;inset:auto 0 3px;font-size:14px;font-weight:600;text-align:center}
+.stairs svg{position:absolute;left:50%;bottom:calc(100% - 3px);width:88px;height:98px;transform:translateX(-50%);pointer-events:none}
+.stairs button.ce svg{left:auto;right:0;transform:none}.stairs button.cs svg{left:0;transform:none}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:16px 24px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:48px;height:48px;border-radius:50%;border:2px solid var(--soft);background:none;font-size:24px;line-height:1}
+.step output{font:600 26px/1 Literata,serif;min-width:5.2em;text-align:center}
+.pct{font-size:18px}.pct strong{font:600 30px/1 Literata,serif;color:var(--acc)}
+input[type=range]{flex:1 1 220px;height:44px;accent-color:var(--acc)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);padding-block:36px 48px}
+fieldset{border:0;padding:0;margin:0 0 22px}legend,.lab{font-weight:600;padding:0;margin-bottom:8px;display:block}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{flex:1 1 130px;display:block;border:2px solid var(--line);border-radius:10px;padding:10px 14px;min-height:48px;cursor:pointer}
+.opts label:has(:checked){border-color:light-dark(#133f39,#8fd0bf);background:var(--zone)}
+.opts label:has(:focus-visible){outline:3px solid var(--acc)}
+.opts input{position:absolute;opacity:0}.opts small{display:block;color:var(--mut);font-size:14px}
+.f{width:100%;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px}
+.hint{font-size:14px;color:var(--mut);margin-top:6px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}.chk input{width:22px;height:22px;flex:none;accent-color:#1d6b5f}
+.sum{background:var(--zone);border-radius:16px;padding:clamp(18px,3vw,28px);align-self:start}
+.row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}.row span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.minus{color:var(--warn);font-weight:600}
+.total{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;margin:16px 0 4px}.total b{font:600 42px/1.1 Literata,serif;font-variant-numeric:tabular-nums}
+.next{margin:16px 0;padding:12px 14px;background:var(--bg);border-radius:10px}
+.go{width:100%;min-height:52px;border-radius:10px;border:2px solid light-dark(#133f39,#8fd0bf);background:none;font-weight:600;padding:10px 16px;margin-top:10px}
+.go.a{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.msg{color:var(--warn);font-size:15px;margin-top:8px}.msg:empty{display:none}
+.cert{background:var(--deep);color:var(--on);padding-block:44px 52px}
+.cert .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.cert .f{background:#0f332e;border-color:#3b766b;color:var(--on);color-scheme:dark}.cert .hint{color:var(--soft)}
+.cert form>*{margin-bottom:14px}.cert .chk{margin-bottom:0}
+.tick{background:var(--on);color:#133f39;border-radius:14px;padding:26px;display:grid;gap:12px;position:relative}
+.tick .sumc{font:600 54px/1 Literata,serif}.tick .code{border:2px dashed #133f39;border-radius:8px;padding:10px;text-align:center;font:600 24px/1.2 Literata,serif;letter-spacing:.04em}
+.tick ul{margin:0;padding-left:20px;font-size:15px}.tick .go{border-color:#133f39;color:#133f39}
+.verd{padding:16px 18px;border-radius:12px;background:var(--zone);margin:18px 0;font-weight:500}.verd.bad{background:light-dark(#ffe3d6,#48200f)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}th{font-size:14px;font-weight:600;vertical-align:bottom}th:first-child,td:first-child{text-align:left}
+td.neg{color:var(--warn);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px}.acts .go{width:auto}
+[hidden]{display:none!important}
+@media(max-width:760px){.main,.cert .g{grid-template-columns:minmax(0,1fr)}.stairs{height:220px;gap:2px}.stairs b{font-size:13px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);text-align:left;color:var(--mut)}.stack td:first-child{font-weight:600}}
+</style></head><body>
+<header class="top"><div class="in bar"><p class="note">Черновик для согласования. Скидка и сертификат ещё не действуют, данные никуда не отправляются.</p></div></header>
+<main id="client">
+<section class="top hero"><div class="in">
+<h1>Сколько стоит оставить кошку</h1><p class="lead" id="lead"></p>
+<div class="stairs" id="stairs" role="group" aria-label="Число дней"></div></div></section>
+<section class="top"><div class="in pick"><div class="step"><button id="less" aria-label="На день меньше">−</button><output id="nout"></output><button id="more" aria-label="На день больше">+</button></div><input type="range" id="days" min="1" max="60" aria-label="Число дней"><p class="pct" id="pct"></p></div></section>
+<section class="in main"><div>
+<fieldset><legend>Номер</legend><div class="opts" id="rooms"></div></fieldset>
+<fieldset><legend>Сколько кошек</legend><div class="opts" id="cats"></div><p class="hint" id="cathint"></p></fieldset>
+<fieldset><label class="lab" for="start">Дата заезда, если уже известна</label><input class="f" type="date" id="start"><p class="hint" id="dhint"></p></fieldset>
+<fieldset><legend>Дополнительно</legend>
+<label class="chk"><input type="checkbox" id="cam"><span id="camt"></span></label>
+<label class="lab" for="trans" style="margin-top:8px">Индивидуальный трансфер</label><select class="f" id="trans"><option value="0">Не нужен</option><option value="1">В одну сторону</option><option value="2">Туда и обратно</option></select>
+<label class="chk" style="margin-top:8px"><input type="checkbox" id="cert"><span id="certt"></span></label><p class="msg" id="certmsg"></p></fieldset></div>
+<aside class="sum" aria-live="polite"><h2>Ваша поездка</h2><div id="rows" style="margin-top:12px"></div><div class="total"><span>Итого</span><b id="total"></b></div><p id="adv" class="hint"></p><p class="next" id="next"></p>
+<button class="go a" id="take"></button><button class="go" id="ask">Проверить свободные места</button><p class="msg" id="askmsg" role="status"></p>
+<p class="hint">Расчёт предварительный. Свободный номер и итоговую цену подтверждает администратор.</p></aside></section>
+<section class="cert" id="certsec"><div class="in g"><div><h2 id="ch"></h2><p class="lead" id="cl"></p>
+<form id="form" style="margin-top:22px" novalidate>
+<div><label class="lab" for="name">Как к вам обращаться</label><input class="f" id="name" autocomplete="given-name"></div>
+<div><label class="lab" for="chan">Где удобнее получить сертификат</label><select class="f" id="chan"><option>VK</option><option>MAX</option><option>SMS</option><option>Звонок</option></select></div>
+<div><label class="lab" for="contact">Телефон или имя пользователя</label><input class="f" id="contact"></div>
+<div><label class="lab" for="month">Когда примерно поедете</label><select class="f" id="month"></select></div>
+<label class="chk"><input type="checkbox" id="c1"><span>Согласен на обработку персональных данных, чтобы получить сертификат</span></label>
+<label class="chk"><input type="checkbox" id="c2"><span>Согласен получать напоминания и предложения гостиницы. Необязательно, отказаться можно в любой момент</span></label>
+<p class="msg" id="err" role="alert" style="color:#ffb797"></p>
+<button class="go a">Получить сертификат</button></form></div>
+<div class="tick" id="tick"><p>Бастелетта, гостиница для кошек</p><p class="sumc" id="tsum"></p><p id="tfor"></p><p class="code" id="tcode"></p><ul id="tul"></ul><p id="tsaved" class="hint" style="color:#3c5b54"></p><button class="go" id="copy" type="button">Скопировать сертификат</button></div></div></section>
+</main>
+<script id="core">
+// Расчётное ядро: переносится на сайт без изменений. Все суммы в рублях.
+const DEFAULTS={std:990,plus:1290,cam:200,trans:1500,cat2:0,step:1,from:2,cap:15,cert:500,certMin:5,certMonths:12,adv:30,peakUp:0,mode:'days',peaks:[['2026-12-25','2027-01-10'],['2027-04-30','2027-05-10']]};
+const addDays=(iso,k)=>{const[y,m,d]=iso.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+k)).toISOString().slice(0,10)};
+const pctFor=(c,n)=>n<c.from?0:Math.min(c.cap,(n-c.from+1)*c.step);
+// n — оплачиваемые дни. Процент зависит от всей длины, но применяется только к обычным дням.
+function calc(c,o){
+  const rate=(o.room==='plus'?c.plus:c.std)+(o.cats>=2?c.cat2:0);let peak=0;
+  if(o.start)for(let i=0;i<o.n;i++){const d=addDays(o.start,i);if(c.peaks.some(p=>d>=p[0]&&d<=p[1]))peak++}
+  const ord=o.n-peak,pct=pctFor(c,o.n),ordSum=ord*rate,peakSum=Math.round(peak*rate*(1+c.peakUp/100));
+  const disc=Math.round(ordSum*pct/100),certOk=!!o.cert&&ord>=c.certMin&&!(o.start&&o.certEnd&&o.start>o.certEnd);
+  const cert=certOk?Math.min(c.cert,ordSum-disc):0,cam=o.cam?c.cam*o.n:0,trans=(o.trans||0)*c.trans;
+  const stay=ordSum+peakSum-disc-cert,total=stay+cam+trans;
+  return{rate,peak,ord,pct,ordSum,peakSum,disc,cert,certOk,cam,trans,stay,total,adv:Math.round(total*c.adv/100),out:o.start?addDays(o.start,c.mode==='days'?o.n-1:o.n):null};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),rub=x=>Math.round(x).toLocaleString('ru-RU')+' ₽',num=x=>String(x).replace('.',',');
+const pl=(n,a,b,c)=>{const m=n%100,k=n%10;return n+' '+(m>10&&m<20?c:k===1?a:k>1&&k<5?b:c)},dn=n=>pl(n,'день','дня','дней');
+const gen=n=>n+' '+(n%10===1&&n%100!==11?'дня':'дней');
+const show=iso=>iso.split('-').reverse().join('.');
+const local=()=>{const d=new Date;return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-')};
+const plusMonths=(iso,m)=>{const[y,mo,d]=iso.split('-').map(Number),last=new Date(Date.UTC(y,mo-1+m+1,0)).getUTCDate();return new Date(Date.UTC(y,mo-1+m,Math.min(d,last))).toISOString().slice(0,10)};
+const KEY='bast-calc-public-1';
+const CAT='<svg viewBox="0 0 88 98" aria-hidden="true"><path d="M64 84c16 2 20-12 14-22-3-5 3-9 6-4 9 16-1 36-20 35z" fill="#e9f5f1"/><path d="M24 96c-5-24 1-38 10-46h20c10 9 16 24 12 46z" fill="#f4fbf8"/><path d="M52 50c9 9 17 24 14 46H54c5-16 4-32-8-46z" fill="#c4ded6"/><path d="M22 14c0-6 1-10 3-12l12 9h14l12-9c2 2 3 6 3 12 3 6 3 14 1 20-4 12-13 18-23 18S25 46 21 34c-2-6-2-14 1-20z" fill="#f4fbf8"/><path d="M27 7l7 6-7 6zM61 7l-7 6 7 6z" fill="#ff8a5c"/><path d="M31 29q4-5 8 0M49 29q4-5 8 0" stroke="#133f39" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M41 36h6l-3 4z" fill="#ff8a5c"/><path d="M44 40q-3 5-7 2M44 40q3 5 7 2" stroke="#133f39" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M34 53q10 6 20 0" stroke="#ff8a5c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M39 96V80M49 96V80" stroke="#c4ded6" stroke-width="2.5" stroke-linecap="round"/></svg>';
+const clone=x=>JSON.parse(JSON.stringify(x));
+let st={cfg:clone(DEFAULTS),n:6,room:'std',cats:1,start:'',cam:false,trans:0,cert:false,issued:null};
+const opts=()=>({...st,certEnd:st.issued?st.issued.end:plusMonths(local(),st.cfg.certMonths)});
+const save=()=>{const s={...st};delete s.issued;delete s.cfg;try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const code=()=>{const a='ACDEFGHJKLMNPQRTUVWXY34679',r=crypto.getRandomValues(new Uint8Array(4));return'KOT-SITE-'+[...r].map(x=>a[x%a.length]).join('')};
+const certLines=()=>{const c=st.cfg;return[`Первое проживание от ${gen(c.certMin)}, не считая праздничных`,`Заезд до ${show(opts().certEnd)}`,'Складывается со скидкой за длительность','Один сертификат на одно бронирование, на деньги не обменивается']};
+function client(){
+  const c=st.cfg,o=opts(),r=calc(c,o),bars=Math.max(10,Math.min(21,c.step>0?Math.ceil(c.cap/c.step)+c.from-1:10)),sel=Math.min(st.n,bars);
+  $('lead').textContent=c.step>0&&c.cap>0?`Скидка растёт на ${num(c.step)}% с каждым днём, начиная ${c.from===2?'со второго':c.from===1?'с первого':`с ${c.from}-го`}, и действует на всё проживание. Предел ${num(c.cap)}%.`:'Отметьте число дней и увидите полную цену поездки.';
+  const focus=document.activeElement?.dataset?.n;
+  $('stairs').innerHTML=Array.from({length:bars},(_,i)=>{const n=i+1,p=pctFor(c,n);return`<button data-n="${n}" style="--h:${c.cap?p/c.cap:0}" class="${n<=sel?'on':''} ${n===sel&&n<3?'cs':''} ${n===sel&&n>bars-2?'ce':''}" aria-pressed="${n===sel}" aria-label="${dn(n)}, скидка ${num(p)}%">${n===sel?CAT:''}<b>${n}</b></button>`}).join('');
+  if(focus)$('stairs').querySelector(`[data-n="${focus}"]`)?.focus();
+  $('nout').textContent=dn(st.n);$('days').value=st.n;
+  $('pct').innerHTML=r.ord===0?'Праздничные дни считаются без скидки':r.pct?`Скидка <strong>${num(r.pct)}%</strong>, это ${rub(r.disc)}`:'Со следующим днём появится скидка';
+  $('rooms').innerHTML=[['std','Стандарт',c.std,'до 2 кошек'],['plus','Улучшенный',c.plus,'до 3 кошек']].map(([v,t,p,h])=>`<label><input type="radio" name="room" id="room-${v}" value="${v}" ${st.room===v?'checked':''} ${v==='std'&&st.cats===3?'disabled':''}>${t}<small>${rub(p)} в день, ${h}</small></label>`).join('');
+  $('cats').innerHTML=[1,2,3].map(v=>`<label><input type="radio" name="cats" id="cats-${v}" value="${v}" ${st.cats===v?'checked':''}>${v}</label>`).join('');
+  $('cathint').textContent=st.cats===3?'Три кошки одной семьи размещаются только в улучшенном номере.':st.cats===2?'Для кошек из одной семьи, которые ладят между собой.':'';
+  if($('start').value!==st.start)$('start').value=st.start;
+  $('dhint').textContent=st.start?`Выезд ${show(r.out)}.${r.peak?` Праздничных дней: ${r.peak}. На них скидка не действует, условия на эти даты уточнит администратор.`:''}`:'Без даты считаем по обычному тарифу. В праздники скидка не действует.';
+  $('camt').textContent=`Камера в номере, ${rub(c.cam)} в день`;$('cam').checked=st.cam;$('trans').value=st.trans;
+  $('certt').textContent=`Учесть сертификат на ${rub(c.cert)}`;$('cert').checked=st.cert;
+  $('certmsg').textContent=st.cert&&!r.certOk?(st.start&&st.start>o.certEnd?`Заезд позже срока сертификата, ${show(o.certEnd)}.`:`Сертификат действует от ${gen(c.certMin)} вне праздников. Сейчас таких дней ${r.ord}.`):'';
+  const row=(a,b,k='')=>`<div class="row ${k}"><span>${a}</span><span>${b}</span></div>`;
+  $('rows').innerHTML=(r.ord?row(`${dn(r.ord)} по ${rub(r.rate)}`,rub(r.ordSum)):'')+(r.peak?row(`${pl(r.peak,'праздничный день','праздничных дня','праздничных дней')}`,rub(r.peakSum)):'')+(r.disc?row(`Скидка ${num(r.pct)}% за длительность`,'−'+rub(r.disc),'minus'):'')+(r.cert?row('Сертификат','−'+rub(r.cert),'minus'):'')+(r.cam?row('Камера',rub(r.cam)):'')+(r.trans?row('Трансфер','от '+rub(r.trans)):'');
+  $('total').textContent=(r.trans?'от ':'')+rub(r.total);$('adv').textContent=`Аванс ${c.adv}% для брони: ${r.trans?'от ':''}${rub(r.adv)}. Три отчёта в день уже в цене.`;
+  $('next').hidden=st.n>=60;
+  if(st.n<60){const q=calc(c,{...o,n:st.n+1});$('next').textContent=`Ещё один день добавит ${rub(q.total-r.total)}`+(q.pct>r.pct&&q.ord?`, а скидка вырастет до ${num(q.pct)}%.`:'.')}
+  $('take').textContent=`Забрать сертификат на ${rub(c.cert)}`;
+  $('ch').textContent=`Поездка пока не скоро? Заберите ${rub(c.cert)} заранее`;
+  $('cl').textContent=`Бронировать сейчас не нужно. Сертификат действует ${pl(c.certMonths,'месяц','месяца','месяцев')}, а ваш расчёт сохранится вместе с ним.`;
+  $('tsum').textContent=rub(c.cert);$('tfor').textContent='на первое проживание кошки';$('tcode').textContent=st.issued?st.issued.code:'Ваш код появится здесь';
+  $('tul').innerHTML=certLines().map(x=>`<li>${x}</li>`).join('');$('copy').hidden=!st.issued;
+  $('tsaved').textContent=st.issued?st.issued.saved:'';
+}
+const draw=()=>{client();save()};
+const setN=n=>{st.n=Math.max(1,Math.min(60,n));draw()};
+$('stairs').onclick=e=>{const b=e.target.closest('button');if(b)setN(+b.dataset.n)};
+$('less').onclick=()=>setN(st.n-1);$('more').onclick=()=>setN(st.n+1);$('days').oninput=e=>setN(+e.target.value);
+$('rooms').onchange=e=>{st.room=e.target.value;draw();$('room-'+st.room).focus()};
+$('cats').onchange=e=>{st.cats=+e.target.value;if(st.cats===3)st.room='plus';draw();$('cats-'+st.cats).focus()};
+$('start').onchange=e=>{st.start=e.target.value;draw()};$('cam').onchange=e=>{st.cam=e.target.checked;draw()};
+$('trans').onchange=e=>{st.trans=+e.target.value;draw()};$('cert').onchange=e=>{st.cert=e.target.checked;draw()};
+$('take').onclick=()=>{$('certsec').scrollIntoView();$('name').focus({preventScroll:true})};
+$('ask').onclick=()=>{if(!st.start){$('askmsg').textContent='Укажите дату заезда. Если её ещё нет, заберите сертификат.';$('start').focus();return}$('askmsg').textContent='В рабочей версии этот расчёт уйдёт администратору вместе с датами.'};
+$('month').innerHTML='<option>Пока не знаю</option>'+Array.from({length:12},(_,i)=>{const d=new Date;d.setDate(1);d.setMonth(d.getMonth()+i);const s=d.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}).replace(' г.','');return`<option>${s[0].toUpperCase()+s.slice(1)}</option>`}).join('');
+$('form').onsubmit=e=>{e.preventDefault();const m=!$('contact').value.trim()?['contact','Укажите контакт, на который отправить сертификат.']:!$('c1').checked?['c1','Нужно согласие на обработку данных, иначе сертификат некуда отправить.']:null;
+  $('err').textContent=m?m[1]:'';if(m){$(m[0]).focus();return}
+  const r=calc(st.cfg,{...opts(),cert:true});
+  st.issued={code:code(),end:plusMonths(local(),st.cfg.certMonths),saved:`Ваш расчёт: ${dn(st.n)}, ${st.room==='std'?'стандарт':'улучшенный номер'}, ${rub(r.total)}${r.cert?' с сертификатом':''}. ${$('c2').checked?'Напомним ближе к поездке.':'Напоминаний не будет, сохраните код.'}`};
+  st.cert=true;draw();e.target.reset();$('tick').scrollIntoView({block:'center'})};
+const copy=async(t,b,m)=>{const old=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent=m}catch{b.textContent='Не удалось скопировать'}setTimeout(()=>b.textContent=old,1800)};
+$('copy').onclick=e=>copy([`Бастелетта, гостиница для кошек. Сертификат на ${rub(st.cfg.cert)}`,`Код: ${st.issued.code}`,...certLines(),st.issued.saved].join('\n'),e.target,'Скопировано');
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)st={...st,...s}}catch{}
+draw();
+}
+</script></body></html>
